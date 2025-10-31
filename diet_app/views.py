@@ -2,7 +2,7 @@ from django.shortcuts import render,redirect,get_object_or_404
 
 from django.views.generic import View, TemplateView, FormView
 
-from diet_app.forms import SignUpForm,OtpVerificationForm,LoginForm,UserProfileForm,FoodLogForm,FoodLogImageForm
+from diet_app.forms import SignUpForm,OtpVerificationForm,LoginForm,UserProfileForm,FoodLogForm
 
 from diet_app.models import UserOtp,User,UserProfile,FoodLog
 
@@ -15,7 +15,7 @@ from django.contrib.auth import authenticate,login,logout
 from django.core.mail import send_mail
 
 from django.utils import timezone
-from datetime import timedelta
+from datetime import timedelta, datetime
 
 from django.db.models import Sum
 
@@ -328,8 +328,9 @@ class FoodLogCreateView(FormView):
         
         
         form_data = request.POST
+        form_files = request.FILES
         
-        form_instance = self.form_class(form_data)
+        form_instance = self.form_class(form_data, form_files)
         
         if form_instance.is_valid():
             
@@ -357,13 +358,30 @@ class DailySummaryView(View):
 
     def get(self,request,*args,**kwargs):
 
+        # Get date parameter from URL or use today
+        date_str = request.GET.get('date', None)
+        
         # Compute today's range in IST, convert to UTC for DB filtering
         tz = pytz.timezone("Asia/Kolkata")
         now_ist = timezone.now().astimezone(tz)
-        start_local = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+        
+        # If date is provided, use that date, otherwise use today
+        if date_str:
+            try:
+                selected_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+                from datetime import time
+                start_local = tz.localize(datetime.combine(selected_date, time(0, 0, 0)))
+            except:
+                start_local = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+        else:
+            start_local = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+        
         end_local = start_local + timedelta(days=1)
         start_utc = start_local.astimezone(pytz.UTC)
         end_utc = end_local.astimezone(pytz.UTC)
+        
+        # Store the display date
+        display_date = start_local.date()
 
         qs=FoodLog.objects.filter(owner=request.user, created_at__gte=start_utc, created_at__lt=end_utc)
         
@@ -392,9 +410,9 @@ class DailySummaryView(View):
                     "percentage": round(percentage, 2)
                 })
 
-            return render(request,self.template_name,{"data":qs,"consumed":total_calorie,"remaining":balance,"meal_summary":meal_summary_list, "achivement": round(achievement)})
+            return render(request,self.template_name,{"data":qs,"consumed":total_calorie,"remaining":balance,"meal_summary":meal_summary_list, "achivement": round(achievement), "display_date": display_date})
 
-        return render(request,self.template_name,{"data":qs,"consumed":total_calorie,"remaining":balance,"meal_summary":[], "achivement": 0})
+        return render(request,self.template_name,{"data":qs,"consumed":total_calorie,"remaining":balance,"meal_summary":[], "achivement": 0, "display_date": display_date})
     
 
 @method_decorator(signin_required,name="dispatch")
@@ -433,12 +451,13 @@ class FoodLogUpdateView(View):
     def post(self,request,*args,**kwargs):
 
         form_data = request.POST
+        form_files = request.FILES
 
         id = kwargs.get("pk")
 
         food_log_object = get_object_or_404(FoodLog,id=id)
 
-        form_instance = self.form_class(form_data,instance=food_log_object)
+        form_instance = self.form_class(form_data, form_files, instance=food_log_object)
 
         if form_instance.is_valid():
 
@@ -454,44 +473,6 @@ class FoodLogUpdateView(View):
             return render(request,self.template_name,{"form":form_instance})
 
 
-def process_food_image(image):
-    
-    # Configure the API with your key.
-  api_key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or ""
-  genai.configure(api_key=api_key) 
-
-  # Specify the path to your image file.
-  img_path = image
-
-  # Open the image file using the Pillow library.
-  img = Image.open(img_path) 
-
-  # Load the Gemini 1.5 Flash model.
-  if not api_key:
-      # No API key configured, return safe defaults
-      return {"calorie_low": "0", "calorie_high": "0", "food_name": "Unknown", "note": "No API key configured."}
-
-  model = genai.GenerativeModel('gemini-1.5-flash',generation_config={'response_mime_type':'application/json'}) 
-
-  # Define the prompt for the AI.
-  prompt = "You are a nutrition expert. Identify the food in the image and estimate calories.get me response.txt with calorie_low, calorie_high, food name,and note as json."
-
-  # Send the prompt and the image to the model and get a response.
-  try:
-      response = model.generate_content([prompt, img])
-  except Exception:
-      return {"calorie_low": "0", "calorie_high": "0", "food_name": "Unknown", "note": "Failed to process image."}
-
-  # Print the response from the AI.
-  # print("Bot:", response.text)
-  import json
-
-  try:
-      data = json.loads(response.text)
-  except Exception:
-      data = {"calorie_low": "0", "calorie_high": "0", "food_name": "Unknown", "note": "Unable to parse AI response."}
-
-  return data
 
 
 
@@ -519,67 +500,6 @@ def get_meal_type():
 
 
 
-@method_decorator(signin_required,name="dispatch")
-class ImageProcessingView(FormView):
-
-
-    template_name = "image-upload.html"
-
-    form_class = FoodLogImageForm
-
-
-    def post(self, request, *args, **kwargs):
-        
-        form_data = request.POST
-
-        files = request.FILES
-
-        form_instance = self.form_class(form_data,files=files)
-
-        if form_instance.is_valid():
-
-            form_instance.instance.owner = request.user
-
-            food_log_object= form_instance.save()
-
-            # print(food_log_object.picture.url)
-            
-            img_path = food_log_object.picture.path
-            
-            data = process_food_image(f"{img_path}")
-            
-            cal_low = int(data.get("calorie_low"))
-            
-            cal_high = int(data.get("calorie_high"))
-            
-            calories = int((cal_high+cal_low)/2)
-            
-            food_log_object.calories = calories
-            
-            food_log_object.name = data.get("food_name")
-            
-            food_log_object.notes = data.get("note")
-            
-            food_log_object.meal_type = get_meal_type()
-            
-            food_log_object.save()
-            
-            
-            
-            # calorie_low': '200', 'calorie_high': '300', 'food_name': 'Puttu', 'note': 'The calorie count is an estimate and can vary based on the ingredients and portion size.  Puttu is a South Indian breakfast dish made primarily from rice flour and coconut. The calorie range accounts for variations
-            # in the amount of coconut and other additions.'}
-
-            print(get_meal_type())
-            
-            print(data)
-            
-            return redirect("daily-summary")
-        
-        else:
-           
-            print("failed block")
-
-            return render(request,self.template_name,{"form":form_instance}) 
         
         
 @method_decorator(signin_required,name="dispatch")        

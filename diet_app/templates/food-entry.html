@@ -5,13 +5,13 @@
   <div class="container my-4">
         <div class="row">
             <!-- Manual Entry Form -->
-            <div class="col-lg-6 mb-4">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="fas fa-keyboard me-2 text-primary"></i>Manual Food Entry</h5>
+            <div class="col-lg-8 mx-auto mb-4">
+                <div class="card h-100 border-0 shadow-lg" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                    <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <h5 class="mb-0"><i class="fas fa-keyboard me-2"></i>Manual Food Entry</h5>
                     </div>
                     <div class="card-body">
-                        <form method="post" action="{%url 'add-food'%}">
+                        <form method="post" action="{%url 'add-food'%}" enctype="multipart/form-data">
                             {%csrf_token%}
                             <div class="mb-3">
                                 <label for="food_name" class="form-label">Food Name</label>
@@ -24,7 +24,7 @@
 
                             <div class="mb-3">
                                 <label for="meal_type" class="form-label">Meal Type</label>
-                                <select class="form-control" id="meal_type" name="meal_type" required>
+                                <select class="form-control form-select" id="meal_type" name="meal_type" required>
                                     <option value="">Select meal type</option>
                                     <option value="breakfast">🍳 Breakfast</option>
                                     <option value="lunch">🍽️ Lunch</option>
@@ -54,13 +54,18 @@
                             </div>
 
                             <div class="mb-3">
+                                <label for="picture" class="form-label">Photo (Optional)</label>
+                                <input type="file" class="form-control" id="picture" name="picture" accept="image/*">
+                            </div>
+
+                            <div class="mb-3">
                                 <label for="notes" class="form-label">Notes (Optional)</label>
                                 <textarea class="form-control" id="notes" name="notes" rows="3"
                                     placeholder="Any additional information..."></textarea>
                             </div>
 
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-primary">
+                                <button type="submit" class="btn btn-primary btn-lg shadow-lg">
                                     <i class="fas fa-plus me-2"></i>Add Food Item
                                 </button>
                             </div>
@@ -69,43 +74,6 @@
                 </div>
             </div>
 
-            <!-- Photo Upload -->
-            <div class="col-lg-6 mb-4">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="fas fa-camera me-2 text-success"></i>Photo Recognition</h5>
-                    </div>
-                    <div class="card-body d-flex flex-column">
-                        <div class="upload-area flex-grow-1 d-flex flex-column justify-content-center" id="photo">
-                            <form action="{%url 'image-process'%}" enctype="multipart/form-data" method="post">
-                               
-                               {{form.errors}}
-                                {%csrf_token%}
-                                <div class="upload-icon">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                            </div>
-                            <h6 class="mb-2">Upload Food Photo</h6>
-                            <p class="text-muted mb-3">Take a photo or upload an image of your food</p>
-                            <input type="file" class="form-control" id="food_photo" name="picture" accept="image/*"
-                                style="display: none;">
-                            <div class="d-grid gap-2">
-                                <button type="button" class="btn btn-success"
-                                    onclick="document.getElementById('food_photo').click()">
-                                    <i class="fas fa-upload me-2"></i>Choose Photo
-                                </button>
-                                
-                                <button type="submit" class="btn btn-info">
-                                    <i class="fas fa-send me-2"></i>Submit
-                                </button>
-                            </div>
-                            </form>
-                        </div>
-
-                        <!-- Photo Preview Area (hidden by default) -->
-                       
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Today's Food Entries -->
@@ -113,15 +81,6 @@
     </div>
 
 
-    <div class="position-fixed top-50 right-50">
-     <iframe
-    src="https://www.chatbase.co/chatbot-iframe/YdQiK-PaSM0y3LXHCks2o"
-    width="300px"
-    style="height:300px; min-height: 700px ;border: 1px solid red;"
-    frameborder="0">
-    </iframe>
-
-    </div>
 
 
 {%endblock%}

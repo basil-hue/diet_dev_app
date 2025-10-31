@@ -11,39 +11,74 @@
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="{%url 'index'%}">
-                <i class="fas fa-leaf me-2"></i>Diet Tracker
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <div class="navbar-nav ms-auto">
-                    {%if request.user.profile%}
-
-                        <a class="nav-link active" href="{%url 'index'%}">
-                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
-                        </a>
-                        <a class="nav-link" href="{%url 'add-food'%}">
-                            <i class="fas fa-plus me-1"></i>Add Food
-                        </a>
-                        <a class="nav-link" href="{%url 'daily-summary'%}">
-                            <i class="fas fa-chart-line me-1"></i>Summary
-                        </a>
-                        <a class="nav-link" href="{%url 'my-profile'%}">
-                            <i class="fas fa-user-cog me-1"></i>Profile
-                        </a>
-
-                    {%endif%}
-                    <a class="nav-link" href="{%url 'sign-out'%}">
-                        <i class="fas fa-sign-out-alt me-1"></i>Logout
-                    </a>
-                </div>
+          <a class="navbar-brand" href="{% url 'index' %}">
+            <i class="fas fa-leaf me-2"></i>Diet Tracker
+          </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-nav ms-auto">
+              {% if request.user.profile %}
+                <a class="nav-link active" href="{% url 'index' %}">
+                  <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+                <a class="nav-link" href="{% url 'add-food' %}">
+                  <i class="fas fa-plus me-1"></i>Add Food
+                </a>
+                <a class="nav-link" href="{% url 'daily-summary' %}">
+                  <i class="fas fa-chart-line me-1"></i>Summary
+                </a>
+                <a class="nav-link" href="{% url 'my-profile' %}">
+                  <i class="fas fa-user-cog me-1"></i>Profile
+                </a>
+              {% endif %}
+              <a class="nav-link" href="{% url 'sign-out' %}">
+                <i class="fas fa-sign-out-alt me-1"></i>Logout
+              </a>
             </div>
+          </div>
         </div>
-    </nav>
+      </nav>
+      
+      <!-- Main content -->
+      <div class="container mt-5 pt-5">
+        <!-- Your page content goes here -->
+      </div>
+      
+
+    <!-- Messages Display -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {% if message.tags == 'success' %}
+                <i class="fas fa-check-circle me-2"></i>
+            {% elif message.tags == 'error' %}
+                <i class="fas fa-exclamation-circle me-2"></i>
+            {% elif message.tags == 'warning' %}
+                <i class="fas fa-exclamation-triangle me-2"></i>
+            {% else %}
+                <i class="fas fa-info-circle me-2"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        // Auto-dismiss success messages after 3 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert-success');
+            alerts.forEach(function(alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 3000);
+    </script>
+    {% endif %}
 
     {%block main_block%}
 

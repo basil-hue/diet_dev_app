@@ -115,7 +115,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Kolkata'
 
 USE_I18N = True
 
@@ -149,5 +149,3 @@ EMAIL_HOST_USER = 'basilpaulthurkada@gmail.com'
 EMAIL_HOST_PASSWORD = 'jzxg svtf qfke bwbx'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-
-# TIME_ZONE = 'Asia/Kolkata'

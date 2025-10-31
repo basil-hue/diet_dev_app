@@ -4,31 +4,36 @@
 {%block main_block%}
     <div class="container my-4">
         <!-- Date Navigation -->
-        <div class="card mb-4">
+        <div class="card border-0 shadow-lg mb-4" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
             <div class="card-body">
                 <div class="row align-items-center">
                     <div class="col-md-4">
                         <div class="d-flex align-items-center">
-                            <button class="btn btn-outline-primary me-2">
+                            <button class="btn btn-outline-primary me-2" onclick="changeDate(-1)">
                                 <i class="fas fa-chevron-left"></i>
                             </button>
-                            <h5 class="mb-0">Monday, January 15, 2024</h5>
-                            <button class="btn btn-outline-primary ms-2">
+                            <h5 class="mb-0 fw-bold" id="dateDisplay" style="color: #667eea;">
+                                {% load l10n %}
+                                {{ display_date|date:"l, F d, Y" }}
+                            </h5>
+                            <button class="btn btn-outline-primary ms-2" onclick="changeDate(1)">
                                 <i class="fas fa-chevron-right"></i>
                             </button>
                         </div>
                     </div>
                     <div class="col-md-4 text-center">
-                        <button class="btn btn-primary">
-                            <i class="fas fa-calendar me-2"></i>Select Date
+                        <input type="date" class="form-control form-control-sm d-inline-block" id="datePicker" 
+                               value="{{ display_date|date:'Y-m-d' }}" 
+                               style="width: auto; display: inline-block;" 
+                               onchange="selectDate()">
+                        <button class="btn btn-primary" onclick="document.getElementById('datePicker').focus()">
+                            <i class="fas fa-calendar me-2"></i>Pick Date
                         </button>
                     </div>
                     <div class="col-md-4 text-end">
-                        <div class="btn-group">
-                            <button type="button" class="btn btn-outline-secondary active">Day</button>
-                            <button type="button" class="btn btn-outline-secondary">Week</button>
-                            <button type="button" class="btn btn-outline-secondary">Month</button>
-                        </div>
+                        <button class="btn btn-outline-primary" onclick="goToToday()">
+                            <i class="fas fa-home me-2"></i>Today
+                        </button>
                     </div>
                 </div>
             </div>
@@ -81,13 +86,13 @@
                         <!-- Breakfast Bar -->
 
                         {%for summary in meal_summary%}
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between mb-1">
-                                <span class="fw-bold">{{summary.meal_type}}</span>
-                                <span class="text-muted">{{summary.total}} Cal {{summary.percentage}}%</span>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="fw-bold text-capitalize">{{summary.meal_type}}</span>
+                                <span class="fw-bold" style="color: #667eea;">{{summary.total}} Cal <span class="text-muted">({{summary.percentage}}%)</span></span>
                             </div>
                             <div class="progress">
-                                <div class="progress-bar bg-warning" data-percentage="{{summary.percentage}}" style="width: 0%;"></div>
+                                <div class="progress-bar" data-percentage="{{summary.percentage}}" style="width: 0%;"></div>
                             </div>
                         </div>
 
@@ -98,27 +103,37 @@
             </div>
             
             <div class="col-lg-4 mb-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h6 class="mb-0"><i class="fas fa-trophy me-2 text-warning"></i>Daily Stats</h6>
+                <div class="card border-0 shadow-lg" style="background: linear-gradient(135deg, #f8f9fa 0%, white 100%);">
+                    <div class="card-header border-0" style="background: transparent;">
+                        <h6 class="mb-0 fw-bold"><i class="fas fa-trophy me-2" style="color: #f59e0b;"></i>Daily Stats</h6>
                     </div>
                     <div class="card-body">
                         <div class="text-center mb-3">
                             <div class="position-relative d-inline-block">
                                 <svg width="120" height="120">
                                     <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="8"/>
-                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="8"
-                                            stroke-dasharray="314" stroke-dashoffset="31.4" 
-                                            stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                                    <circle cx="60" cy="60" r="50" fill="none" 
+                                            stroke="url(#gradient)" 
+                                            stroke-width="8"
+                                            stroke-dasharray="314" 
+                                            stroke-dashoffset="{% widthratio achivement 100 314 %}"
+                                            stroke-linecap="round" 
+                                            transform="rotate(-90 60 60)"/>
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                                        </linearGradient>
+                                    </defs>
                                 </svg>
                                 <div class="position-absolute top-50 start-50 translate-middle">
-                                    <div class="h4 mb-0 text-success">{{achivement}}%</div>
+                                    <div class="h4 mb-0 fw-bold" style="color: #667eea;">{{achivement}}%</div>
                                 </div>
                             </div>
                         </div>
                         
-                        <div class="text-center">
-                            <p class="mb-2"><strong>Excellent Progress!</strong></p>
+                        <div class="text-center mb-3">
+                            <p class="mb-2 fw-bold">Excellent Progress!</p>
                             <p class="text-muted small">You're {{achivement}}% towards your daily goal</p>
                         </div>
                         
@@ -126,11 +141,11 @@
                         
                         <div class="row text-center">
                             <div class="col-6">
-                                <div class="text-primary fw-bold">5</div>
+                                <div class="h5 mb-1 fw-bold" style="color: #667eea;">{{data.count}}</div>
                                 <small class="text-muted">Meals Logged</small>
                             </div>
                             <div class="col-6">
-                                <div class="text-success fw-bold">7</div>
+                                <div class="h5 mb-1 fw-bold" style="color: #10b981;">1</div>
                                 <small class="text-muted">Day Streak</small>
                             </div>
                         </div>
@@ -220,6 +235,7 @@
     </div>
 
     <script>
+        // Progress bar animation
         (function(){
             var bars = document.querySelectorAll('.progress-bar[data-percentage]');
             bars.forEach(function(bar){
@@ -229,6 +245,34 @@
                 bar.style.width = pct + '%';
             });
         })();
+
+        // Date navigation functions
+        function changeDate(days) {
+            const datePicker = document.getElementById('datePicker');
+            const currentDate = new Date(datePicker.value);
+            currentDate.setDate(currentDate.getDate() + days);
+            datePicker.value = formatDate(currentDate);
+            selectDate();
+        }
+
+        function selectDate() {
+            const datePicker = document.getElementById('datePicker');
+            const date = datePicker.value;
+            window.location.href = '{% url "daily-summary" %}?date=' + date;
+        }
+
+        function goToToday() {
+            const today = new Date();
+            document.getElementById('datePicker').value = formatDate(today);
+            selectDate();
+        }
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
     </script>
 
 

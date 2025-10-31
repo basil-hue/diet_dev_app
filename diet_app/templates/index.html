@@ -1,80 +1,315 @@
-<!DOCTYPE html>
-{%load static%}
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Diet Tracker</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="{%static 'css/style.css'%}" rel="stylesheet">
-</head>
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="#"><i class="fas fa-leaf me-2"></i>Diet Tracker</a>
-            <div class="ms-auto">
-                <a href="{% url 'sign-out' %}" class="btn btn-outline-light btn-sm">
-                    <i class="fas fa-sign-out-alt me-1"></i>Logout
-                </a>
-            </div>
-        </div>
-    </nav>
+{%extends 'base.html'%}
 
-    <div class="container py-5">
-        <div class="row mb-4">
-            <div class="col-12">
-                <h3 class="mb-0">Welcome, {{request.user.username}}</h3>
-                <p class="text-muted">Track your meals and calories with insights</p>
+{%block main_block%}
+<!-- Background Decorations -->
+<div class="dashboard-background">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+    
+    <!-- Decorative Icons -->
+    <div class="floating-icon icon-1">
+        <i class="fas fa-apple-alt"></i>
+    </div>
+    <div class="floating-icon icon-2">
+        <i class="fas fa-carrot"></i>
+    </div>
+    <div class="floating-icon icon-3">
+        <i class="fas fa-fish"></i>
+    </div>
+    <div class="floating-icon icon-4">
+        <i class="fas fa-drumstick-bite"></i>
+    </div>
+    
+    <!-- Geometric Shapes -->
+    <div class="geometric-shape geo-1">
+        <svg viewBox="0 0 100 100">
+            <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+        </svg>
+    </div>
+    <div class="geometric-shape geo-2">
+        <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+        </svg>
             </div>
         </div>
-        <div class="row g-3">
-            <div class="col-md-4">
-                <a href="{% url 'my-profile' %}" class="card text-decoration-none shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <i class="fas fa-user-circle fa-2x text-primary me-3"></i>
-                        <div>
-                            <h5 class="card-title mb-1">My Profile</h5>
-                            <p class="text-muted mb-0">View and update your profile details</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a href="{% url 'add-food' %}" class="card text-decoration-none shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <i class="fas fa-utensils fa-2x text-success me-3"></i>
-                        <div>
-                            <h5 class="card-title mb-1">Add Food</h5>
-                            <p class="text-muted mb-0">Log a meal manually</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a href="{% url 'image-process' %}" class="card text-decoration-none shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <i class="fas fa-camera fa-2x text-warning me-3"></i>
-                        <div>
-                            <h5 class="card-title mb-1">Analyze by Image</h5>
-                            <p class="text-muted mb-0">Upload a photo to estimate calories</p>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            <div class="col-md-4">
-                <a href="{% url 'daily-summary' %}" class="card text-decoration-none shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center">
-                        <i class="fas fa-chart-pie fa-2x text-danger me-3"></i>
-                        <div>
-                            <h5 class="card-title mb-1">Daily Summary</h5>
-                            <p class="text-muted mb-0">View today's calories and balance</p>
-                        </div>
-                    </div>
-                </a>
+
+<div class="container py-5" style="position: relative; z-index: 1;">
+    <!-- Welcome Header -->
+    <div class="row mb-5">
+            <div class="col-12">
+            <div class="text-center">
+                <h1 class="display-4 fw-bold text-white mb-3">
+                    Welcome, <span class="text-warning">{{request.user.username}}</span>! 👋
+                </h1>
+                <p class="lead text-white-50 mb-4">Track your meals, achieve your goals, and maintain a healthy lifestyle</p>
             </div>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+
+    <!-- Dashboard Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <a href="{% url 'my-profile' %}" class="text-decoration-none">
+                <div class="dashboard-card dashboard-card-1 h-100 fade-in" style="animation-delay: 0.1s;">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-white bg-opacity-20 rounded-circle p-3 me-3">
+                            <i class="fas fa-user-circle fa-3x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">My Profile</h4>
+                            <small class="opacity-75">View Details</small>
+                        </div>
+                    </div>
+                    <p class="mb-0 opacity-75">View and update your profile information and health stats</p>
+                    </div>
+                </a>
+            </div>
+        <div class="col-md-4">
+            <a href="{% url 'add-food' %}" class="text-decoration-none">
+                <div class="dashboard-card dashboard-card-2 h-100 fade-in" style="animation-delay: 0.2s;">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-white bg-opacity-20 rounded-circle p-3 me-3">
+                            <i class="fas fa-utensils fa-3x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">Add Food</h4>
+                            <small class="opacity-75">Log Meal</small>
+                        </div>
+                    </div>
+                    <p class="mb-0 opacity-75">Quickly log your meals and track your calorie intake</p>
+                    </div>
+                </a>
+            </div>
+        <div class="col-md-4">
+            <a href="{% url 'daily-summary' %}" class="text-decoration-none">
+                <div class="dashboard-card dashboard-card-3 h-100 fade-in" style="animation-delay: 0.3s;">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-white bg-opacity-20 rounded-circle p-3 me-3">
+                            <i class="fas fa-chart-line fa-3x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">Daily Summary</h4>
+                            <small class="opacity-75">Track Progress</small>
+                        </div>
+                    </div>
+                    <p class="mb-0 opacity-75">View detailed analytics and progress for today</p>
+                    </div>
+                </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg fade-in" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                <div class="card-body p-4">
+                    <h4 class="text-center mb-4 fw-bold">
+                        <i class="fas fa-fire text-danger me-2"></i>Your Health Journey
+                    </h4>
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3">
+                                <div class="h2 text-primary mb-2"><i class="fas fa-calendar-check"></i></div>
+                                <h5 class="fw-bold">Daily Tracking</h5>
+                                <p class="text-muted mb-0">Log every meal</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3">
+                                <div class="h2 text-success mb-2"><i class="fas fa-chart-bar"></i></div>
+                                <h5 class="fw-bold">Analytics</h5>
+                                <p class="text-muted mb-0">View insights</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3">
+                                <div class="h2 text-info mb-2"><i class="fas fa-trophy"></i></div>
+                                <h5 class="fw-bold">Achieve Goals</h5>
+                                <p class="text-muted mb-0">Stay motivated</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="p-3">
+                                <div class="h2 text-warning mb-2"><i class="fas fa-heart"></i></div>
+                                <h5 class="fw-bold">Healthy Living</h5>
+                                <p class="text-muted mb-0">Your wellness</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Dashboard Background Decorations */
+.dashboard-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.floating-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.3;
+    animation: float 20s infinite ease-in-out;
+}
+
+.shape-1 {
+    width: 300px;
+    height: 300px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    top: 10%;
+    left: 5%;
+    animation-delay: 0s;
+}
+
+.shape-2 {
+    width: 250px;
+    height: 250px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    top: 60%;
+    right: 10%;
+    animation-delay: -5s;
+}
+
+.shape-3 {
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    bottom: 10%;
+    left: 15%;
+    animation-delay: -10s;
+}
+
+.shape-4 {
+    width: 350px;
+    height: 350px;
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    top: 30%;
+    right: 20%;
+    animation-delay: -15s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    33% {
+        transform: translate(30px, -30px) rotate(120deg);
+    }
+    66% {
+        transform: translate(-20px, 20px) rotate(240deg);
+    }
+}
+
+/* Add decorative SVG patterns */
+.dashboard-background::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 20%, rgba(240, 147, 251, 0.1) 0%, transparent 50%);
+}
+
+.dashboard-background::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='grid' width='100' height='100' patternUnits='userSpaceOnUse'%3E%3Cpath d='M 100 0 L 0 0 0 100' fill='none' stroke='rgba(102, 126, 234, 0.1)' stroke-width='1'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23grid)' /%3E%3C/svg%3E");
+    opacity: 0.4;
+}
+
+/* Floating Icons */
+.floating-icon {
+    position: absolute;
+    font-size: 2rem;
+    color: rgba(255, 255, 255, 0.15);
+    animation: floatIcon 15s infinite ease-in-out;
+}
+
+.icon-1 {
+    top: 15%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.icon-2 {
+    top: 70%;
+    left: 80%;
+    animation-delay: -3s;
+}
+
+.icon-3 {
+    bottom: 20%;
+    right: 15%;
+    animation-delay: -6s;
+}
+
+.icon-4 {
+    top: 40%;
+    left: 75%;
+    animation-delay: -9s;
+}
+
+@keyframes floatIcon {
+    0%, 100% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    50% {
+        transform: translate(20px, -20px) rotate(180deg);
+    }
+}
+
+/* Geometric Shapes */
+.geometric-shape {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    animation: floatShape 25s infinite ease-in-out;
+}
+
+.geo-1 {
+    top: 50%;
+    left: 3%;
+    animation-delay: 0s;
+}
+
+.geo-2 {
+    bottom: 20%;
+    right: 5%;
+    animation-delay: -12s;
+}
+
+@keyframes floatShape {
+    0%, 100% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+    50% {
+        transform: translate(25px, -25px) scale(1.1) rotate(180deg);
+    }
+}
+</style>
+{%endblock%}
